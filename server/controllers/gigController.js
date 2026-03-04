@@ -78,3 +78,42 @@ exports.deleteService = async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 };
+// Add this to your exports in the service controller file
+exports.updateService = async (req, res) => {
+  try {
+    let service = await Service.findById(req.params.id);
+    
+    if (!service) {
+      return res.status(404).json({ message: 'Service not found' });
+    }
+
+    // Security Check: Verify that the person editing is the owner
+    if (service.provider.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Not authorized to edit this service' });
+    }
+
+    // Update text fields from req.body
+    const updatedFields = {
+      skillTitle: req.body.skillTitle,
+      description: req.body.description,
+      category: req.body.category,
+      price: req.body.price,
+      experience: req.body.experience
+    };
+
+    // Only update portfolio if new images were uploaded
+    if (req.files && req.files.length > 0) {
+      updatedFields.portfolio = req.files.map(f => f.path);
+    }
+
+    const updatedService = await Service.findByIdAndUpdate(
+      req.params.id,
+      { $set: updatedFields },
+      { new: true, runValidators: true }
+    ).populate('provider', 'name profileImage college department rating');
+
+    res.json(updatedService);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

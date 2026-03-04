@@ -22,7 +22,7 @@ const Profile = () => {
   const containerRef = useRef();
   const gridRef = useRef();
 
-  useEffect(() => { fadeInUp(containerRef.current); }, []);
+//   useEffect(() => { fadeInUp(containerRef.current); }, []);
 
   useEffect(() => {
     if (activeTab === 'listings') loadListings();

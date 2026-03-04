@@ -4,6 +4,7 @@ const { protect } = require('../middleware/authMiddleware');
 const upload = require('../middleware/uploadMiddleware');
 const Rental = require('../models/Rental');
 
+// @route   GET /api/rentals
 router.get('/', async (req, res) => {
   try {
     const { college, category, page = 1, limit = 12 } = req.query;
@@ -20,6 +21,7 @@ router.get('/', async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// @route   GET /api/rentals/:id
 router.get('/:id', async (req, res) => {
   try {
     const rental = await Rental.findById(req.params.id)
@@ -29,6 +31,7 @@ router.get('/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// @route   POST /api/rentals
 router.post('/', protect, upload.array('images', 5), async (req, res) => {
   try {
     const rental = await Rental.create({
@@ -41,6 +44,40 @@ router.post('/', protect, upload.array('images', 5), async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// ============================================================
+// NEW ROUTE: Update Rental Details (Fixes the 404 Error)
+// ============================================================
+router.put('/:id', protect, upload.array('images', 5), async (req, res) => {
+  try {
+    const rental = await Rental.findById(req.params.id);
+    if (!rental) return res.status(404).json({ message: 'Rental not found' });
+
+    // Verify ownership: Only the owner can edit
+    if (rental.owner.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ message: 'Not authorized' });
+    }
+
+    // Update text fields from req.body
+    const updatedData = { ...req.body };
+    
+    // Update images only if new files are uploaded
+    if (req.files && req.files.length > 0) {
+      updatedData.images = req.files.map(f => f.path);
+    }
+
+    const updatedRental = await Rental.findByIdAndUpdate(
+      req.params.id,
+      { $set: updatedData },
+      { new: true, runValidators: true } 
+    ).populate('owner', 'name profileImage college department');
+
+    res.json(updatedRental);
+  } catch (err) { 
+    res.status(500).json({ message: err.message }); 
+  }
+});
+
+// @route   POST /api/rentals/:id/request
 router.post('/:id/request', protect, async (req, res) => {
   try {
     const rental = await Rental.findById(req.params.id);
@@ -50,6 +87,7 @@ router.post('/:id/request', protect, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// @route   PUT /api/rentals/:id/request/:reqId
 router.put('/:id/request/:reqId', protect, async (req, res) => {
   try {
     const rental = await Rental.findById(req.params.id);
@@ -60,6 +98,7 @@ router.put('/:id/request/:reqId', protect, async (req, res) => {
   } catch (err) { res.status(500).json({ message: err.message }); }
 });
 
+// @route   DELETE /api/rentals/:id
 router.delete('/:id', protect, async (req, res) => {
   try {
     const rental = await Rental.findById(req.params.id);

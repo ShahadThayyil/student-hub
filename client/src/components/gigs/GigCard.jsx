@@ -5,14 +5,14 @@ import { gsap } from '../../animations/gsap';
 const GigCard = ({ service }) => {
   const cardRef = useRef();
 
-  useEffect(() => {
-    const card = cardRef.current;
-    const enter = () => gsap.to(card, { y: -4, duration: 0.2 });
-    const leave = () => gsap.to(card, { y: 0, duration: 0.2 });
-    card.addEventListener('mouseenter', enter);
-    card.addEventListener('mouseleave', leave);
-    return () => { card.removeEventListener('mouseenter', enter); card.removeEventListener('mouseleave', leave); };
-  }, []);
+//   useEffect(() => {
+//     const card = cardRef.current;
+//     const enter = () => gsap.to(card, { y: -4, duration: 0.2 });
+//     const leave = () => gsap.to(card, { y: 0, duration: 0.2 });
+//     card.addEventListener('mouseenter', enter);
+//     card.addEventListener('mouseleave', leave);
+//     return () => { card.removeEventListener('mouseenter', enter); card.removeEventListener('mouseleave', leave); };
+//   }, []);
 
   return (
     <div ref={cardRef} className="card hover:shadow-md transition-shadow duration-300 gsap-anim">

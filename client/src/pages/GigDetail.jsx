@@ -44,13 +44,13 @@ const GigDetail = () => {
     fetchService();
   }, [id]);
 
-  useEffect(() => {
-    if (!loading && service) {
-      fadeInLeft(leftRef.current);
-      fadeInRight(rightRef.current);
-      if (reviewsRef.current?.children.length) staggerCards(reviewsRef.current.children, 0.2);
-    }
-  }, [loading, service]);
+//   useEffect(() => {
+//     if (!loading && service) {
+//       fadeInLeft(leftRef.current);
+//       fadeInRight(rightRef.current);
+//       if (reviewsRef.current?.children.length) staggerCards(reviewsRef.current.children, 0.2);
+//     }
+//   }, [loading, service]);
 
   const isOwner = user?._id === service?.provider?._id;
   const alreadyReviewed = service?.reviews?.some(r => r.reviewer?._id === user?._id || r.reviewer === user?._id);

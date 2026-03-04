@@ -21,6 +21,7 @@ import Profile from './pages/Profile';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminUsers from './pages/admin/AdminUsers';
 import AdminListings from './pages/admin/AdminListings';
+import RentalDetail from './pages/RentalDetails';
 
 const App = () => (
   <Router>
@@ -37,6 +38,7 @@ const App = () => (
                 <Route path="/marketplace" element={<Marketplace />} />
                 <Route path="/marketplace/:id" element={<ProductDetail />} />
                 <Route path="/rentals" element={<Rentals />} />
+                <Route path="/rentals/:id" element={<RentalDetail />} />
                 <Route path="/gigs" element={<Gigs />} />
                 <Route path="/gigs/:id" element={<GigDetail />} />
                 <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
