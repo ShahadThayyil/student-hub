@@ -1,10 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import api from '../services/api';
-import { getOrCreateConversation } from '../services/chatService'; // Added chat service
+import { getOrCreateConversation } from '../services/chatService';
 import { useAuth } from '../context/AuthContext';
 import Loader from '../components/common/Loader';
-import { fadeInLeft, fadeInRight } from '../animations/gsap';
+import { 
+  HiOutlineChatAlt2, 
+  HiOutlineShieldCheck,
+  HiOutlineCalendar,
+  HiOutlineChevronRight,
+  HiOutlinePencilAlt,
+  HiOutlineCurrencyRupee,
+  HiOutlineCube
+} from 'react-icons/hi';
 import toast from 'react-hot-toast';
 
 const RentalDetail = () => {
@@ -14,7 +22,7 @@ const RentalDetail = () => {
   const [rental, setRental] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
-  const [chatLoading, setChatLoading] = useState(false); // Added chat loading state
+  const [chatLoading, setChatLoading] = useState(false);
   
   const leftRef = useRef();
   const rightRef = useRef();
@@ -33,21 +41,12 @@ const RentalDetail = () => {
     fetchRental();
   }, [id, navigate]);
 
-  useEffect(() => {
-    if (!loading && rental) {
-      fadeInLeft(leftRef.current);
-      fadeInRight(rightRef.current);
-    }
-  }, [loading, rental]);
-
   const isOwner = user?._id === rental?.owner?._id || user?._id === rental?.owner;
 
-  // New Chat Handler to match ProductDetail logic
   const handleChat = async () => {
     if (!isAuthenticated) return navigate('/login');
     setChatLoading(true);
     try {
-      // Ensure we pass the owner's ID
       await getOrCreateConversation(rental.owner._id || rental.owner);
       navigate('/chat');
     } catch {
@@ -60,92 +59,146 @@ const RentalDetail = () => {
   if (!rental) return null;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Breadcrumbs */}
-        <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-          <Link to="/rentals" className="hover:text-primary-600">Rentals</Link>
-          <span>›</span><span>{rental.category}</span><span>›</span>
-          <span className="text-gray-900 dark:text-white truncate max-w-xs">{rental.title}</span>
+    <div className="min-h-screen bg-white pt-24 pb-20">
+      <div className="max-w-7xl mx-auto px-6">
+        
+        {/* --- MINIMAL BREADCRUMBS --- */}
+        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-10">
+          <Link to="/rentals" className="hover:text-emerald-600 transition-colors">Rentals</Link>
+          <HiOutlineChevronRight className="text-xs" />
+          <span>{rental.category}</span>
+          <HiOutlineChevronRight className="text-xs" />
+          <span className="text-gray-950 truncate max-w-[200px]">{rental.title}</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {/* Left: Images */}
-          <div ref={leftRef} className="gsap-anim">
-            <div className="card overflow-hidden mb-3 relative">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
+          
+          {/* --- LEFT: IMAGE GALLERY (7 COLS) --- */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="aspect-[4/3] bg-gray-50 rounded-[40px] overflow-hidden border border-gray-100 shadow-sm relative group">
               <img 
-                src={rental.images?.[activeImage] || 'https://placehold.co/600x400'} 
+                src={rental.images?.[activeImage] || 'https://placehold.co/800x600/f8fafc/94a3b8?text=Resource'}
                 alt={rental.title} 
-                className="w-full h-80 md:h-96 object-cover" 
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
               />
-              <span className={`absolute top-4 right-4 badge ${rental.isAvailable ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                {rental.isAvailable ? 'Available' : 'Rented'}
-              </span>
+              <div className="absolute top-6 right-6">
+                <span className={`px-6 py-2 rounded-2xl text-xs font-black uppercase tracking-widest shadow-xl backdrop-blur-md border border-white/20 ${rental.isAvailable ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white'}`}>
+                  {rental.isAvailable ? 'Available Now' : 'Currently Rented'}
+                </span>
+              </div>
             </div>
+            
             {rental.images?.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
                 {rental.images.map((img, i) => (
-                  <button key={i} onClick={() => setActiveImage(i)}
-                    className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${activeImage === i ? 'border-primary-500' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  <button 
+                    key={i} 
+                    onClick={() => setActiveImage(i)}
+                    className={`flex-shrink-0 w-24 h-24 rounded-2xl overflow-hidden border-2 transition-all duration-300 ${activeImage === i ? 'border-emerald-600 p-1' : 'border-transparent opacity-40 hover:opacity-100'}`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover rounded-xl" />
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Right: Info */}
-          <div ref={rightRef} className="gsap-anim space-y-5">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white leading-tight">{rental.title}</h1>
-              <div className="flex items-baseline gap-4 mt-2">
-                <p className="text-4xl font-extrabold text-primary-600 dark:text-primary-400">₹{rental.pricePerDay}<span className="text-sm font-normal text-gray-500"> /day</span></p>
+          {/* --- RIGHT: CONTENT & INFO (5 COLS) --- */}
+          <div className="lg:col-span-5 space-y-10">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-xl text-[10px] font-black uppercase tracking-widest border border-emerald-100">
+                  {rental.category}
+                </span>
+                <span className="px-4 py-1.5 bg-gray-50 text-gray-500 rounded-xl text-[10px] font-black uppercase tracking-widest border border-gray-100">
+                   ID: {rental._id.slice(-6)}
+                </span>
+              </div>
+              
+              <h1 className="text-4xl md:text-5xl font-black text-gray-950 tracking-tighter leading-[0.9]">
+                {rental.title}
+              </h1>
+              
+              <div className="flex flex-col gap-1 pt-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-5xl font-black text-emerald-600 tracking-tighter">₹{rental.pricePerDay}</span>
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">/ Per Day</span>
+                </div>
                 {rental.pricePerWeek && (
-                   <p className="text-xl font-bold text-secondary-600">₹{rental.pricePerWeek}<span className="text-xs font-normal text-gray-500"> /week</span></p>
+                   <p className="text-sm font-bold text-emerald-400 tracking-tight italic">
+                     Preferred Weekly Rate: ₹{rental.pricePerWeek}
+                   </p>
                 )}
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <span className="badge bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">{rental.category}</span>
-              {rental.depositAmount > 0 && (
-                <span className="badge bg-amber-100 text-amber-700">Deposit: ₹{rental.depositAmount}</span>
-              )}
+            {/* Price & Deposit Island */}
+            <div className="bg-gray-50/50 rounded-[32px] p-8 border border-gray-100 grid grid-cols-2 gap-6">
+               <div className="space-y-1">
+                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Deposit Fee</p>
+                 <p className="text-xl font-black text-gray-950">₹{rental.depositAmount || 0}</p>
+               </div>
+               <div className="space-y-1 border-l border-gray-200 pl-6">
+                 <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Verification</p>
+                 <div className="flex items-center gap-1 text-emerald-600">
+                    <HiOutlineShieldCheck className="text-lg" />
+                    <span className="text-xs font-bold uppercase">Required</span>
+                 </div>
+               </div>
             </div>
 
-            <div className="card p-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-2">Description</h3>
-              <p className="text-gray-600 dark:text-gray-400 leading-relaxed whitespace-pre-line">{rental.description}</p>
-            </div>
-
-            {/* Owner Section */}
-            <div className="card p-4">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-3">Item Owner</h3>
-              <div className="flex items-center gap-3">
-                <img 
-                  src={rental.owner?.profileImage || `https://ui-avatars.com/api/?name=${rental.owner?.name}&background=3b82f6&color=fff`} 
-                  className="w-12 h-12 rounded-full object-cover" alt={rental.owner?.name} 
-                />
-                <div>
-                  <p className="font-semibold text-gray-900 dark:text-white">{rental.owner?.name}</p>
-                  <p className="text-sm text-gray-500">{rental.owner?.college} • {rental.owner?.department}</p>
-                </div>
+            {/* Description Island */}
+            <div className="space-y-3">
+              <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] px-1">Resource Details</h3>
+              <div className="bg-white rounded-[32px] p-8 border border-gray-100 shadow-sm">
+                <p className="text-gray-600 font-medium leading-relaxed whitespace-pre-line text-sm">
+                  {rental.description}
+                </p>
               </div>
             </div>
 
-            {/* Actions: Replaced Modal Trigger with handleChat */}
-            <div className="pt-4">
+            {/* Owner Island */}
+            <div className="flex items-center justify-between p-6 bg-gray-50 border border-gray-100 rounded-[32px]">
+              <div className="flex items-center gap-4">
+                <div className="relative">
+                  <img 
+                    src={rental.owner?.profileImage || `https://ui-avatars.com/api/?name=${rental.owner?.name}&background=10b981&color=fff`}
+                    className="w-14 h-14 rounded-2xl object-cover" 
+                    alt={rental.owner?.name} 
+                  />
+                  <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-4 border-white rounded-full"></div>
+                </div>
+                <div>
+                  <p className="font-black text-gray-950 text-sm uppercase tracking-tight">{rental.owner?.name}</p>
+                  <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-widest">{rental.owner?.college}</p>
+                </div>
+              </div>
+              <HiOutlineCube className="text-3xl text-gray-200" />
+            </div>
+
+            {/* Actions */}
+            <div className="pt-6">
               {isOwner ? (
-                <Link to="/dashboard" className="btn-secondary w-full inline-block text-center py-3">
-                  ✏️ Manage Listing in Dashboard
+                <Link 
+                  to="/dashboard" 
+                  className="w-full flex items-center justify-center gap-3 py-5 bg-gray-950 text-white rounded-[24px] font-black text-sm uppercase tracking-widest hover:bg-emerald-600 transition-all active:scale-95 shadow-xl shadow-gray-900/10"
+                >
+                  <HiOutlinePencilAlt className="text-xl" /> Manage Resources
                 </Link>
               ) : (
                 <button 
-                  onClick={handleChat}
-                  disabled={chatLoading || !rental.isAvailable}
-                  className="btn-primary w-full py-4 text-lg shadow-lg shadow-primary-500/20 disabled:opacity-50"
+                  onClick={handleChat} 
+                  disabled={chatLoading || !rental.isAvailable} 
+                  className="w-full py-5 bg-emerald-600 text-white rounded-[24px] font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-500/20 hover:bg-emerald-700 transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-3"
                 >
-                  {chatLoading ? 'Opening Chat...' : rental.isAvailable ? '💬 Chat with Owner' : 'Currently Unavailable'}
+                  {chatLoading ? (
+                    'Initializing Session...'
+                  ) : (
+                    <>
+                      <HiOutlineChatAlt2 className="text-xl" /> 
+                      {rental.isAvailable ? 'Connect with Owner' : 'Item Unavailable'}
+                    </>
+                  )}
                 </button>
               )}
             </div>

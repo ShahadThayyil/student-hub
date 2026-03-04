@@ -2,6 +2,16 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { register } from '../services/authService';
 import toast from 'react-hot-toast';
+import { 
+  HiOutlineUser, 
+  HiOutlineMail, 
+  HiOutlineAcademicCap, 
+  HiOutlineLibrary, 
+  HiOutlineCalendar, 
+  HiOutlineLockClosed, 
+  HiOutlineFingerPrint,
+  HiOutlineArrowRight
+} from 'react-icons/hi';
 
 const COLLEGES = ['Delhi University', 'IIT Delhi', 'IIT Bombay', 'BITS Pilani', 'NIT Trichy', 'Anna University', 'Mumbai University', 'Pune University', 'VIT Vellore', 'Other'];
 const DEPARTMENTS = ['Computer Science', 'Information Technology', 'Electronics', 'Mechanical', 'Civil', 'Business', 'Arts', 'Commerce', 'Law', 'Medicine', 'Other'];
@@ -36,12 +46,8 @@ const Register = () => {
 
     try {
       await register(form);
-
-      // ✅ Updated message (no email verification)
       toast.success('Registration successful!');
-
       navigate('/login');
-
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
     }
@@ -50,150 +56,118 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center px-4 py-12 pt-24">
-      <div ref={formRef} className="w-full max-w-lg">
-        <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 mb-6">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-secondary-500 rounded-xl flex items-center justify-center">
-              <span className="text-white font-bold">CH</span>
+    <div className="min-h-screen bg-white flex items-center justify-center px-6 py-20 relative overflow-hidden">
+      {/* Background Architectural Grid */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full pointer-events-none opacity-[0.03]">
+        <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(#000 1.5px, transparent 1.5px), linear-gradient(90deg, #000 1.5px, transparent 1.5px)', backgroundSize: '60px 60px' }} />
+      </div>
+
+      <div className="w-full max-w-[640px] z-10">
+     
+
+        {/* Register Island */}
+        <div className="bg-gray-50/50 backdrop-blur-xl border border-gray-100 p-1 rounded-[48px] shadow-2xl shadow-gray-950/5">
+          <form onSubmit={handleSubmit} className="bg-white p-8 md:p-12 rounded-[46px] border border-gray-100 space-y-8">
+            
+            {/* --- Section 1: Basic Intelligence --- */}
+            <div className="space-y-5">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[9px] font-black uppercase tracking-widest">Step 01 / Profile Info</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                    <HiOutlineUser className="text-sm" /> Full Name
+                  </label>
+                  <input name="name" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-primary-500/30 focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-medium text-sm" placeholder="John Doe" value={form.name} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                    <HiOutlineMail className="text-sm" /> College Email
+                  </label>
+                  <input name="email" type="email" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-primary-500/30 focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-medium text-sm" placeholder="you@college.edu" value={form.email} onChange={handleChange} />
+                </div>
+              </div>
             </div>
-            <span className="font-bold text-xl text-gray-900 dark:text-white">
-              CampusHive
-            </span>
-          </Link>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            Create account
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
-            Join your campus marketplace today
-          </p>
+
+            {/* --- Section 2: Academic Credentials --- */}
+            <div className="space-y-5 pt-4">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest">Step 02 / Academic Link</span>
+              </div>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                    <HiOutlineLibrary className="text-sm" /> College
+                  </label>
+                  <select name="college" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-bold text-sm appearance-none cursor-pointer" value={form.college} onChange={handleChange}>
+                    <option value="">Select College</option>
+                    {COLLEGES.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-5">
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                      <HiOutlineAcademicCap className="text-sm" /> Department
+                    </label>
+                    <select name="department" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-bold text-sm appearance-none cursor-pointer" value={form.department} onChange={handleChange}>
+                      <option value="">Select Dept</option>
+                      {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                      <HiOutlineCalendar className="text-sm" /> Year of Study
+                    </label>
+                    <select name="year" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-bold text-sm appearance-none cursor-pointer" value={form.year} onChange={handleChange}>
+                      <option value="">Year</option>
+                      {[1,2,3,4,5].map((y) => (
+                        <option key={y} value={y}>{y}{y===1?'st':y===2?'nd':y===3?'rd':'th'} Year</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* --- Section 3: Security Protocol --- */}
+            <div className="space-y-5 pt-4">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-[9px] font-black uppercase tracking-widest">Step 03 / Security Key</span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                    <HiOutlineLockClosed className="text-sm" /> Password
+                  </label>
+                  <input name="password" type="password" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-primary-500/30 focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-medium text-sm" placeholder="••••••••" value={form.password} onChange={handleChange} />
+                </div>
+                <div className="space-y-2">
+                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 px-1">
+                    <HiOutlineLockClosed className="text-sm" /> Confirm Key
+                  </label>
+                  <input name="confirmPassword" type="password" required className="w-full p-4 bg-gray-50 border border-transparent rounded-2xl focus:bg-white focus:border-primary-500/30 focus:ring-4 focus:ring-primary-500/5 outline-none transition-all font-medium text-sm" placeholder="••••••••" value={form.confirmPassword} onChange={handleChange} />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className="w-full py-5 bg-gray-950 text-white rounded-3xl font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-gray-900/20 hover:bg-primary-600 transition-all active:scale-95 flex items-center justify-center gap-3 group disabled:opacity-50">
+              {loading ? 'Creating Identity...' : <>{'Create Account'} <HiOutlineArrowRight className="text-lg group-hover:translate-x-1 transition-transform" /></>}
+            </button>
+
+            <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+              By registering, you agree to the <span className="text-gray-900 underline underline-offset-4 cursor-pointer">Protocol Terms</span>
+            </p>
+
+            <div className="pt-4 text-center border-t border-gray-50">
+              <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                Already have an identity?{' '}
+                <Link to="/login" className="text-primary-600 hover:text-primary-700 underline underline-offset-4 font-black">Access Hub</Link>
+              </p>
+            </div>
+          </form>
         </div>
-
-        <form onSubmit={handleSubmit} className="card p-8 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="label">Full Name</label>
-              <input
-                name="name"
-                className="input"
-                placeholder="John Doe"
-                value={form.name}
-                onChange={handleChange}
-                required
-              />
-            </div>
-            <div>
-              <label className="label">College Email</label>
-              <input
-                name="email"
-                type="email"
-                className="input"
-                placeholder="you@college.edu"
-                value={form.email}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="label">College</label>
-            <select
-              name="college"
-              className="input"
-              value={form.college}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Select College</option>
-              {COLLEGES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="label">Department</label>
-              <select
-                name="department"
-                className="input"
-                value={form.department}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Select Department</option>
-                {DEPARTMENTS.map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="label">Year of Study</label>
-              <select
-                name="year"
-                className="input"
-                value={form.year}
-                onChange={handleChange}
-                required
-              >
-                <option value="">Year</option>
-                {[1,2,3,4,5].map((y) => (
-                  <option key={y} value={y}>
-                    {y}{y===1?'st':y===2?'nd':y===3?'rd':'th'} Year
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="label">Password</label>
-              <input
-                name="password"
-                type="password"
-                className="input"
-                placeholder="••••••••"
-                value={form.password}
-                onChange={handleChange}
-                required
-              />
-            </div>
-
-            <div>
-              <label className="label">Confirm Password</label>
-              <input
-                name="confirmPassword"
-                type="password"
-                className="input"
-                placeholder="••••••••"
-                value={form.confirmPassword}
-                onChange={handleChange}
-                required
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="btn-primary w-full py-3 text-base"
-          >
-            {loading ? 'Creating Account...' : 'Create Account 🚀'}
-          </button>
-
-          <p className="text-center text-sm text-gray-600 dark:text-gray-400">
-            Already have an account?{' '}
-            <Link
-              to="/login"
-              className="text-primary-600 dark:text-primary-400 font-medium hover:underline"
-            >
-              Login
-            </Link>
-          </p>
-        </form>
       </div>
     </div>
   );

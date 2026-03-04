@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import api from '../../services/api'; // Using your custom api service
+import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { 
+  HiOutlineCube, 
+  HiOutlineCurrencyRupee, 
+  HiOutlineCalendar, 
+  HiOutlinePhotograph,
+  HiOutlineTag,
+  HiOutlineShieldCheck
+} from 'react-icons/hi';
 
 const RentalForm = ({ onSuccess, initialData }) => {
   const [loading, setLoading] = useState(false);
@@ -9,7 +17,6 @@ const RentalForm = ({ onSuccess, initialData }) => {
   const isEditing = !!initialData?._id;
   const categories = ['Electronics', 'Books', 'Sports Equipment', 'Clothing', 'Tools', 'Other'];
 
-  // Initialize state with fallbacks for both mapped 'price' and schema 'pricePerDay'
   const [formData, setFormData] = useState({
     title: initialData?.title || '',
     description: initialData?.description || '',
@@ -20,7 +27,6 @@ const RentalForm = ({ onSuccess, initialData }) => {
     availableTo: initialData?.availableTo ? new Date(initialData.availableTo).toISOString().split('T')[0] : ''
   });
 
-  // Sync state if initialData changes while modal is open
   useEffect(() => {
     if (initialData && Object.keys(initialData).length > 0) {
       setFormData({
@@ -37,12 +43,11 @@ const RentalForm = ({ onSuccess, initialData }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
 
     try {
       const data = new FormData();
-      
-      // Explicitly append fields to ensure data types match schema expectations
       data.append('title', formData.title);
       data.append('description', formData.description);
       data.append('category', formData.category);
@@ -51,21 +56,16 @@ const RentalForm = ({ onSuccess, initialData }) => {
       data.append('availableFrom', formData.availableFrom);
       data.append('availableTo', formData.availableTo);
 
-      // Append new images only if they were selected
       if (files.length > 0) {
-        files.forEach(file => {
-          data.append('images', file);
-        });
+        files.forEach(file => data.append('images', file));
       }
 
       if (isEditing) {
-        // UPDATE: Matches router.put('/:id', ...) in your routes
         await api.put(`/rentals/${initialData._id}`, data);
-        toast.success('Rental listing updated successfully!');
+        toast.success('Rental listing updated!');
       } else {
-        // CREATE: Matches router.post('/', ...) in your routes
         await api.post('/rentals', data);
-        toast.success('Item listed for rent successfully!');
+        toast.success('Item listed for rent!');
       }
       
       if (onSuccess) onSuccess();
@@ -77,97 +77,127 @@ const RentalForm = ({ onSuccess, initialData }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 animate-in fade-in duration-500">
-      <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest mb-2">
-        {isEditing ? `Editing: ${initialData.title}` : 'New Rental Listing'}
+    <form onSubmit={handleSubmit} className="space-y-6 max-h-[80vh] overflow-y-auto px-1 scrollbar-hide">
+      {/* --- HEADER PROTOCOL BADGE --- */}
+      <div className="flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-100 rounded-full w-fit">
+        <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+        <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700">
+          {isEditing ? `Syncing: ${formData.title}` : 'New Rental Protocol'}
+        </span>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium mb-1 dark:text-gray-200">Item Name</label>
-        <input 
-          type="text" required
-          value={formData.title}
-          placeholder="e.g. DSLR Camera, Engineering Graphics Set"
-          className="w-full p-2 border rounded bg-transparent dark:border-gray-700 dark:text-white" 
-          onChange={(e) => setFormData({...formData, title: e.target.value})}
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium mb-1 dark:text-gray-200">Description</label>
-        <textarea 
-          required
-          value={formData.description}
-          placeholder="Mention condition, rental terms, etc."
-          className="w-full p-2 border rounded bg-transparent dark:border-gray-700 dark:text-white" 
-          rows="2"
-          onChange={(e) => setFormData({...formData, description: e.target.value})}
-        ></textarea>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-200">Category</label>
-          <select 
-            value={formData.category}
-            className="w-full p-2 border rounded bg-white dark:bg-gray-900 dark:border-gray-700 dark:text-white"
-            onChange={(e) => setFormData({...formData, category: e.target.value})}
-          >
-            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
-          </select>
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-200">Rent per Day (₹)</label>
+      <div className="space-y-5">
+        {/* Item Name */}
+        <div className="group">
+          <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 px-1">
+            <HiOutlineCube className="text-sm" /> Item Designation
+          </label>
           <input 
-            type="number" required
-            value={formData.pricePerDay}
-            className="w-full p-2 border rounded bg-transparent dark:border-gray-700 dark:text-white" 
-            onChange={(e) => setFormData({...formData, pricePerDay: e.target.value})}
+            type="text" required
+            value={formData.title}
+            placeholder="e.g. DSLR Camera, Drafter"
+            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-sm" 
+            onChange={(e) => setFormData({...formData, title: e.target.value})}
           />
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-200">Available From</label>
-          <input 
-            type="date" required
-            value={formData.availableFrom}
-            className="w-full p-2 border rounded bg-transparent dark:border-gray-700 dark:text-white" 
-            onChange={(e) => setFormData({...formData, availableFrom: e.target.value})}
+        {/* Description */}
+        <div className="group">
+          <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 px-1">
+            <HiOutlineTag className="text-sm" /> Rental Terms & Intel
+          </label>
+          <textarea 
+            required
+            value={formData.description}
+            placeholder="Condition, return rules, and rental terms..."
+            className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-sm resize-none" 
+            rows="3"
+            onChange={(e) => setFormData({...formData, description: e.target.value})}
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-200">Available To</label>
+
+        {/* Category & Pricing Island */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 bg-gray-50 rounded-[24px] border border-gray-100">
+            <label className="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 px-1">Category</label>
+            <select 
+              value={formData.category}
+              className="w-full bg-white p-2 rounded-xl border border-gray-200 text-sm font-bold focus:ring-2 focus:ring-emerald-500/20 outline-none cursor-pointer"
+              onChange={(e) => setFormData({...formData, category: e.target.value})}
+            >
+              {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+            </select>
+          </div>
+
+          <div className="p-4 bg-gray-50 rounded-[24px] border border-gray-100">
+            <label className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 px-1">
+              <HiOutlineCurrencyRupee /> Rent / Day
+            </label>
+            <input 
+              type="number" required
+              value={formData.pricePerDay}
+              className="w-full bg-white p-2 rounded-xl border border-gray-200 text-sm font-bold focus:ring-2 focus:ring-emerald-500/20 outline-none" 
+              placeholder="0"
+              onChange={(e) => setFormData({...formData, pricePerDay: e.target.value})}
+            />
+          </div>
+        </div>
+
+        {/* Availability Timeline Island */}
+        <div className="p-5 bg-gray-50 rounded-[32px] border border-gray-100">
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4 px-1">
+             <HiOutlineCalendar className="text-sm" /> Availability Timeline
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <label className="text-[9px] font-bold text-emerald-600 uppercase ml-1">From</label>
+              <input 
+                type="date" required
+                value={formData.availableFrom}
+                className="w-full p-2 bg-white rounded-xl border border-gray-100 text-xs font-bold outline-none focus:ring-2 focus:ring-emerald-500/20" 
+                onChange={(e) => setFormData({...formData, availableFrom: e.target.value})}
+              />
+            </div>
+            <div className="space-y-1">
+              <label className="text-[9px] font-bold text-emerald-600 uppercase ml-1">To</label>
+              <input 
+                type="date" required
+                value={formData.availableTo}
+                className="w-full p-2 bg-white rounded-xl border border-gray-100 text-xs font-bold outline-none focus:ring-2 focus:ring-emerald-500/20" 
+                onChange={(e) => setFormData({...formData, availableTo: e.target.value})}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Visual Media Upload */}
+        <div className="p-5 bg-emerald-50/30 border-2 border-dashed border-emerald-100 rounded-[32px] transition-all hover:bg-emerald-50">
+          <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-emerald-700 mb-3 cursor-pointer">
+            <HiOutlinePhotograph className="text-lg" />
+            {isEditing ? 'Replace Media Assets (Optional)' : 'Visual Assets (Max 5)'}
+          </label>
           <input 
-            type="date" required
-            value={formData.availableTo}
-            className="w-full p-2 border rounded bg-transparent dark:border-gray-700 dark:text-white" 
-            onChange={(e) => setFormData({...formData, availableTo: e.target.value})}
+            type="file" multiple accept="image/*"
+            className="w-full text-xs text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer transition-all"
+            onChange={(e) => setFiles(Array.from(e.target.files))}
           />
+          {isEditing && !files.length && (
+            <p className="text-[9px] text-emerald-600/60 mt-2 italic px-1 font-medium tracking-tight">Existing item intelligence will be preserved.</p>
+          )}
         </div>
       </div>
 
-      <div>
-        <label className="block text-sm font-medium mb-1 dark:text-gray-200">
-          {isEditing ? 'Replace Images (Optional)' : 'Item Images (Max 5)'}
-        </label>
-        <input 
-          type="file" multiple accept="image/*"
-          className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 cursor-pointer"
-          onChange={(e) => setFiles(Array.from(e.target.files))}
-        />
-        {isEditing && !files.length && (
-          <p className="text-[10px] text-gray-400 mt-1 italic">Existing images will be kept if no new files are selected.</p>
-        )}
-      </div>
-
+      {/* --- ACTION BUTTON --- */}
       <button 
         type="submit" 
         disabled={loading}
-        className={`w-full bg-emerald-600 text-white py-2 rounded font-bold transition-all shadow-lg ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-emerald-700'}`}
+        className={`w-full py-5 bg-emerald-600 text-white rounded-[24px] font-black text-sm uppercase tracking-widest shadow-xl shadow-emerald-500/20 transition-all active:scale-95 flex items-center justify-center gap-2 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-emerald-700 hover:-translate-y-1'}`}
       >
-        {loading ? 'Processing...' : isEditing ? '💾 Update Rental' : '✨ List for Rent'}
+        {loading ? (
+          'Processing Protocol...'
+        ) : (
+          <>{isEditing ? ' Update Rental' : ' Publish for Rent'} <HiOutlineShieldCheck /></>
+        )}
       </button>
     </form>
   );

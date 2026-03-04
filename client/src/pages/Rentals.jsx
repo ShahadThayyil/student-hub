@@ -1,186 +1,136 @@
-import { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom'; // Import Link
+import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../services/api';
 import Loader from '../components/common/Loader';
-import { staggerCards } from '../animations/gsap';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { 
+  HiOutlineSearch, 
+  HiOutlinePlus, 
+  HiOutlineFilter, 
+  HiOutlineCube, 
+  HiOutlineCalendar,
+  HiOutlineCurrencyRupee,
+  HiOutlineShieldCheck
+} from 'react-icons/hi';
 
 const CATEGORIES = ['All', 'Electronics', 'Books', 'Sports Equipment', 'Clothing', 'Tools', 'Other'];
 
+// --- MODERN RENTAL CARD ---
 const RentalCard = ({ rental, onRequest }) => {
   const { user } = useAuth();
   const isOwner = user?._id === rental.owner?._id || user?._id === rental.owner;
 
   return (
-    <div className="card hover:shadow-md transition-all duration-300 group">
-      {/* Wrapped Image and Title in Link to move to Detail Page */}
+    <div className="group bg-white rounded-[32px] border border-gray-100 overflow-hidden transition-all duration-300 hover:shadow-[0_20px_40px_rgba(0,0,0,0.06)] hover:-translate-y-1 transform-gpu">
       <Link to={`/rentals/${rental._id}`}>
-        <div className="relative h-44 bg-gray-100 dark:bg-gray-700 overflow-hidden">
+        <div className="relative h-52 bg-gray-50 overflow-hidden m-2 rounded-[24px]">
           <img 
-            src={rental.images?.[0] || 'https://placehold.co/400x300/e2e8f0/94a3b8?text=No+Image'}
+            src={rental.images?.[0] || 'https://placehold.co/400x300/f8fafc/94a3b8?text=Rental'}
             alt={rental.title} 
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
           />
-          <span className={`absolute top-3 left-3 badge ${rental.isAvailable ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-            {rental.isAvailable ? 'Available' : 'Rented'}
-          </span>
+          <div className="absolute top-3 left-3">
+            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm border border-white/20 backdrop-blur-md ${rental.isAvailable ? 'bg-emerald-500/90 text-white' : 'bg-red-500/90 text-white'}`}>
+              {rental.isAvailable ? 'Available' : 'Rented'}
+            </span>
+          </div>
         </div>
       </Link>
 
-      <div className="p-4">
+      <div className="p-5 pt-3">
         <Link to={`/rentals/${rental._id}`}>
-          <h3 className="font-semibold text-gray-900 dark:text-white truncate mb-1 hover:text-primary-600 transition-colors">
+          <h3 className="font-extrabold text-gray-950 text-lg tracking-tight leading-tight mb-2 hover:text-emerald-600 transition-colors truncate">
             {rental.title}
           </h3>
         </Link>
-        <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-3">{rental.description}</p>
+        <p className="text-xs font-medium text-gray-500 line-clamp-2 mb-4 leading-relaxed">{rental.description}</p>
         
-        <div className="flex items-center gap-3 mb-3">
-          <div>
-            <span className="text-lg font-bold text-primary-600 dark:text-primary-400">₹{rental.pricePerDay}</span>
-            <span className="text-xs text-gray-500"> /day</span>
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-col">
+            <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Rate / Day</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl font-black text-gray-950 tracking-tighter">₹{rental.pricePerDay}</span>
+            </div>
           </div>
-          {rental.pricePerWeek && (
-            <div>
-              <span className="text-sm font-semibold text-secondary-600 dark:text-secondary-400">₹{rental.pricePerWeek}</span>
-              <span className="text-xs text-gray-500"> /week</span>
+          {rental.depositAmount > 0 && (
+            <div className="px-3 py-1.5 bg-amber-50 rounded-xl border border-amber-100">
+               <p className="text-[9px] font-black text-amber-600 uppercase tracking-tighter">🔒 Deposit: ₹{rental.depositAmount}</p>
             </div>
           )}
         </div>
 
-        {rental.depositAmount > 0 && <p className="text-xs text-amber-600 mb-3">🔒 Deposit: ₹{rental.depositAmount}</p>}
-        
-        <div className="flex items-center gap-2 pt-3 border-t border-gray-100 dark:border-gray-700">
-          <img 
-            src={rental.owner?.profileImage || `https://ui-avatars.com/api/?name=${rental.owner?.name}&background=3b82f6&color=fff&size=32`}
-            className="w-6 h-6 rounded-full object-cover" 
-            alt={rental.owner?.name} 
-          />
-          <span className="text-xs text-gray-500 flex-1 truncate">{rental.owner?.name}</span>
+        <div className="mt-2 pt-4 border-t border-gray-50 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img 
+              src={rental.owner?.profileImage || `https://ui-avatars.com/api/?name=${rental.owner?.name}&background=10b981&color=fff&size=32`}
+              className="w-6 h-6 rounded-lg object-cover ring-2 ring-white" 
+              alt={rental.owner?.name} 
+            />
+            <span className="text-[10px] font-bold text-gray-900 uppercase tracking-tight truncate max-w-[80px]">{rental.owner?.name?.split(' ')[0]}</span>
+          </div>
           
-          {!isOwner && rental.isAvailable && (
-            <button 
-              onClick={(e) => {
-                e.preventDefault(); // Prevent triggering the Link if the button is clicked
-                onRequest(rental);
-              }} 
-              className="text-xs btn-primary py-1.5 px-3"
-            >
-              Request
-            </button>
-          )}
+      
         </div>
       </div>
     </div>
   );
 };
 
-export const RentalRequestModal = ({ rental, onClose, onSubmit }) => {
+// --- MODERN REQUEST MODAL ---
+const RentalRequestModal = ({ rental, onClose, onSubmit }) => {
   const [form, setForm] = useState({ fromDate: '', toDate: '' });
   const days = form.fromDate && form.toDate
     ? Math.max(1, Math.ceil((new Date(form.toDate) - new Date(form.fromDate)) / (1000 * 60 * 60 * 24))) : 0;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="card p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1">Request Rental</h3>
-        <p className="text-sm text-gray-500 mb-4">{rental?.title}</p>
+    <div className="fixed inset-0 bg-gray-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-in fade-in duration-300" onClick={onClose}>
+      <div className="bg-white rounded-[40px] p-8 w-full max-w-md shadow-2xl border border-gray-100" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center text-xl">
+             <HiOutlineCalendar />
+          </div>
+          <div>
+            <h3 className="text-xl font-black text-gray-950 tracking-tighter">Request Rental</h3>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate max-w-[200px]">{rental?.title}</p>
+          </div>
+        </div>
+
         <div className="space-y-4">
-          <div>
-            <label className="label font-medium text-sm">From Date</label>
-            <input type="date" className="input" min={new Date().toISOString().split('T')[0]}
-              value={form.fromDate} onChange={e => setForm(p => ({ ...p, fromDate: e.target.value }))} />
+          <div className="p-4 bg-gray-50 rounded-3xl border border-gray-100">
+            <label className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2 block px-1">Duration Setup</label>
+            <div className="grid grid-cols-2 gap-3">
+              <input type="date" className="w-full bg-white p-2 rounded-xl border border-gray-100 text-xs font-bold outline-none focus:ring-2 focus:ring-emerald-500/20" min={new Date().toISOString().split('T')[0]}
+                value={form.fromDate} onChange={e => setForm(p => ({ ...p, fromDate: e.target.value }))} />
+              <input type="date" className="w-full bg-white p-2 rounded-xl border border-gray-100 text-xs font-bold outline-none focus:ring-2 focus:ring-emerald-500/20" min={form.fromDate || new Date().toISOString().split('T')[0]}
+                value={form.toDate} onChange={e => setForm(p => ({ ...p, toDate: e.target.value }))} />
+            </div>
           </div>
-          <div>
-            <label className="label font-medium text-sm">To Date</label>
-            <input type="date" className="input" min={form.fromDate || new Date().toISOString().split('T')[0]}
-              value={form.toDate} onChange={e => setForm(p => ({ ...p, toDate: e.target.value }))} />
-          </div>
+
           {days > 0 && (
-            <div className="bg-primary-50 dark:bg-primary-900/20 rounded-xl p-4">
-              <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Duration</span>
-                <span className="font-semibold">{days} day(s)</span>
+            <div className="bg-emerald-50 border border-emerald-100 rounded-3xl p-5 space-y-2">
+              <div className="flex justify-between items-center text-[10px] font-black uppercase tracking-widest text-emerald-600">
+                <span>Total Days</span>
+                <span className="text-sm">{days} Days</span>
               </div>
-              <div className="flex justify-between text-sm mt-1">
-                <span className="text-gray-500">Total Cost</span>
-                <span className="font-bold text-primary-600">₹{days * (rental?.pricePerDay || 0)}</span>
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">Grand Total</span>
+                <span className="text-xl font-black text-emerald-700 tracking-tighter">₹{days * (rental?.pricePerDay || 0)}</span>
               </div>
-              {rental?.depositAmount > 0 && (
-                <div className="flex justify-between text-sm mt-1">
-                  <span className="text-gray-500">Deposit</span>
-                  <span className="font-semibold text-amber-600">₹{rental.depositAmount}</span>
-                </div>
-              )}
             </div>
           )}
-          <div className="flex gap-3 pt-2">
-            <button onClick={onClose} className="btn-secondary flex-1">Cancel</button>
+
+          <div className="flex gap-3 pt-4">
+            <button onClick={onClose} className="flex-1 py-4 font-bold text-gray-400 text-xs uppercase tracking-widest">Cancel</button>
             <button 
               onClick={() => onSubmit(rental._id, form)} 
               disabled={!form.fromDate || !form.toDate} 
-              className="btn-primary flex-1 disabled:opacity-50"
+              className="flex-1 py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg shadow-emerald-500/20 disabled:opacity-30 transition-all active:scale-95"
             >
               Send Request
             </button>
           </div>
         </div>
-      </div>
-    </div>
-  );
-};
-
-const AddRentalModal = ({ onClose, onSuccess }) => {
-  const [form, setForm] = useState({ title: '', description: '', pricePerDay: '', pricePerWeek: '', depositAmount: '', category: '' });
-  const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => v && fd.append(k, v));
-      images.forEach(img => fd.append('images', img));
-      await api.post('/rentals', fd);
-      toast.success('Rental listing created!');
-      onSuccess();
-    } catch (err) { 
-      toast.error(err.response?.data?.message || 'Failed to create rental'); 
-    }
-    setLoading(false);
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="card p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6">List Item for Rent</h3>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div><label className="label font-medium">Title *</label><input className="input" required value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} /></div>
-          <div><label className="label font-medium">Description *</label><textarea rows={3} className="input resize-none" required value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} /></div>
-          <div>
-            <label className="label font-medium">Category</label>
-            <select className="input" value={form.category} onChange={e => setForm(p => ({ ...p, category: e.target.value }))}>
-              <option value="">Select Category</option>
-              {CATEGORIES.filter(c => c !== 'All').map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </div>
-          <div className="grid grid-cols-3 gap-3">
-            <div><label className="label font-medium">Price/Day (₹) *</label><input type="number" min="0" className="input" required value={form.pricePerDay} onChange={e => setForm(p => ({ ...p, pricePerDay: e.target.value }))} /></div>
-            <div><label className="label font-medium">Price/Week (₹)</label><input type="number" min="0" className="input" value={form.pricePerWeek} onChange={e => setForm(p => ({ ...p, pricePerWeek: e.target.value }))} /></div>
-            <div><label className="label font-medium">Deposit (₹)</label><input type="number" min="0" className="input" value={form.depositAmount} onChange={e => setForm(p => ({ ...p, depositAmount: e.target.value }))} /></div>
-          </div>
-          <div>
-            <label className="label font-medium">Images</label>
-            <input type="file" accept="image/*" multiple onChange={e => setImages([...e.target.files])}
-              className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-primary-50 file:text-primary-700" />
-          </div>
-          <div className="flex gap-3 pt-2">
-            <button type="button" onClick={onClose} className="btn-secondary flex-1">Cancel</button>
-            <button type="submit" disabled={loading} className="btn-primary flex-1">{loading ? 'Listing...' : 'Create Listing'}</button>
-          </div>
-        </form>
       </div>
     </div>
   );
@@ -195,10 +145,8 @@ const Rentals = () => {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [selectedRental, setSelectedRental] = useState(null);
-  const [showAddModal, setShowAddModal] = useState(false);
-  const gridRef = useRef();
 
-  const fetchRentals = async () => {
+  const fetchRentals = useCallback(async () => {
     setLoading(true);
     try {
       const params = { page, limit: 12 };
@@ -208,13 +156,9 @@ const Rentals = () => {
       setTotalPages(data.pages);
     } catch { toast.error('Failed to load rentals'); }
     setLoading(false);
-  };
+  }, [activeCategory, page]);
 
-  useEffect(() => { fetchRentals(); }, [activeCategory, page]);
-  
-  useEffect(() => { 
-    if (!loading && rentals.length > 0 && gridRef.current) staggerCards(gridRef.current.children); 
-  }, [loading, rentals]);
+  useEffect(() => { fetchRentals(); }, [fetchRentals]);
 
   const handleRequest = async (rentalId, form) => {
     if (!isAuthenticated) { toast.error('Please login to request a rental'); return; }
@@ -228,34 +172,48 @@ const Rentals = () => {
   const filtered = rentals.filter(r => r.title.toLowerCase().includes(search.toLowerCase()));
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white uppercase tracking-tight">Campus Rentals</h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-1">Borrow tools, books, and gear from peers locally</p>
+    <div className="min-h-screen bg-white pt-24 pb-20">
+      <div className="max-w-7xl mx-auto px-6">
+        
+        {/* --- HEADER --- */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-100 rounded-full text-emerald-600">
+               <HiOutlineShieldCheck />
+               <span className="text-[10px] font-black uppercase tracking-widest">Verified Campus Inventory</span>
+            </div>
+            <h1 className="text-6xl md:text-8xl font-black text-gray-950 tracking-tighter leading-none">
+              Resources<span className="text-emerald-600">.</span>
+            </h1>
+            <p className="text-gray-500 font-medium max-w-md">Borrow tools, textbooks, and gear from peers in your campus ecosystem.</p>
           </div>
-          {isAuthenticated && (
-            <button onClick={() => setShowAddModal(true)} className="btn-primary flex items-center gap-2">
-              <span>+</span> List for Rent
-            </button>
-          )}
+      
         </div>
 
-        <div className="card p-4 mb-6">
-          <input 
-            className="input mb-4" 
-            placeholder="🔍 Search for items (cameras, tools, books...)" 
-            value={search} 
-            onChange={e => setSearch(e.target.value)} 
-          />
-          <div className="flex flex-wrap gap-2">
+        {/* --- SEARCH & CATEGORY ISLAND --- */}
+        <div className="bg-gray-50/50 backdrop-blur-xl border border-gray-100 p-6 rounded-[40px] mb-12 space-y-6">
+          <div className="relative group">
+            <HiOutlineSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-emerald-600 transition-colors text-xl" />
+            <input 
+              className="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all outline-none font-medium" 
+              placeholder="Search for gear, cameras, or textbooks..." 
+              value={search} 
+              onChange={e => setSearch(e.target.value)} 
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 mr-2 text-gray-400">
+              <HiOutlineFilter />
+              <span className="text-[10px] font-black uppercase tracking-widest">Filter</span>
+            </div>
             {CATEGORIES.map(cat => (
               <button 
                 key={cat} 
                 onClick={() => { setActiveCategory(cat); setPage(1); }}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
-                  activeCategory === cat ? 'bg-secondary-600 text-white shadow-lg shadow-secondary-500/30' : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                className={`px-6 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest transition-all duration-300 ${
+                  activeCategory === cat 
+                    ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/20 scale-105' 
+                    : 'bg-white text-gray-500 hover:text-gray-900 border border-gray-100 shadow-sm'
                 }`}
               >
                 {cat}
@@ -264,29 +222,34 @@ const Rentals = () => {
           </div>
         </div>
 
+        {/* --- GRID (NO GSAP STAGGER) --- */}
         {loading ? <Loader /> : filtered.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">📦</div>
-            <p className="text-xl font-semibold text-gray-600 dark:text-gray-400">No rentals available in this category</p>
+          <div className="text-center py-32 bg-gray-50 rounded-[60px] border border-dashed border-gray-200">
+            <div className="text-8xl mb-6 grayscale opacity-20"><HiOutlineCube className="mx-auto" /></div>
+            <p className="text-2xl font-black text-gray-900 tracking-tight uppercase">No rentals found</p>
+            <p className="text-gray-500 mt-2">Adjust your filters or be the first to list an item.</p>
           </div>
         ) : (
-          <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {filtered.map(r => (
               <RentalCard key={r._id} rental={r} onRequest={setSelectedRental} />
             ))}
           </div>
         )}
 
+        {/* --- PAGINATION --- */}
         {totalPages > 1 && (
-          <div className="flex justify-center gap-2 mt-10">
-            <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="btn-secondary disabled:opacity-40">← Prev</button>
-            {Array.from({ length: totalPages }, (_, i) => (
-              <button key={i + 1} onClick={() => setPage(i + 1)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium ${page === i + 1 ? 'bg-primary-600 text-white shadow-lg' : 'btn-secondary'}`}>
-                {i + 1}
-              </button>
-            ))}
-            <button disabled={page === totalPages} onClick={() => setPage(p => p + 1)} className="btn-secondary disabled:opacity-40">Next →</button>
+          <div className="flex items-center justify-center gap-3 mt-20">
+            <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="p-4 bg-gray-100 text-gray-900 rounded-2xl font-bold disabled:opacity-20 hover:bg-gray-200 transition-colors active:scale-95">←</button>
+            <div className="flex gap-2 bg-gray-50 p-2 rounded-2xl border border-gray-100">
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button key={i + 1} onClick={() => setPage(i + 1)}
+                  className={`w-12 h-12 rounded-xl text-sm font-bold transition-all ${page === i + 1 ? 'bg-white text-emerald-600 shadow-md scale-110' : 'text-gray-400 hover:text-gray-900'}`}>
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <button disabled={page === totalPages} onClick={() => setPage(p => p + 1)} className="p-4 bg-gray-100 text-gray-900 rounded-2xl font-bold disabled:opacity-20 hover:bg-gray-200 transition-colors active:scale-95">→</button>
           </div>
         )}
       </div>
@@ -296,13 +259,6 @@ const Rentals = () => {
           rental={selectedRental} 
           onClose={() => setSelectedRental(null)} 
           onSubmit={handleRequest} 
-        />
-      )}
-      
-      {showAddModal && (
-        <AddRentalModal 
-          onClose={() => setShowAddModal(false)} 
-          onSuccess={() => { setShowAddModal(false); fetchRentals(); }} 
         />
       )}
     </div>
